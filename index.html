@@ -125,7 +125,7 @@ const list=()=>D.filter(d=>grp=='全部'||(grp==GOOD?d.q=='y':d.grp==grp));
 
 const setMode=m=>{mode=m;try{localStorage.setItem('mode',m)}catch(e){}$('m1').setAttribute('aria-pressed',m=='side');$('m2').setAttribute('aria-pressed',m!='side');$('wipe').hidden=m=='side';for(const p of document.querySelectorAll('.pane'))p.hidden=m!='side';paint()};
 const others=async()=>{const d=cur,my=tok;auto=true;try{localStorage.setItem('oth','1')}catch(e){}$('oload').disabled=true;$('oload').textContent='加载中';
- try{const s=await get('v/'+d.id+'.mp4',d.m.bytes,f=>{if(my==tok)$('oload').textContent=pct(f)});if(my!=tok)return;const g=d.m.g;$('grid').style.setProperty('--min',g.h>g.w?'165px':'250px');
+ try{const s=await get('v/'+d.id+'.mp4?'+d.m.bytes,d.m.bytes,f=>{if(my==tok)$('oload').textContent=pct(f)});if(my!=tok)return;const g=d.m.g;$('grid').style.setProperty('--min',g.h>g.w?'165px':'250px');
  const mk=(n,s,k,me)=>{const f=E('figure',me?'me':''),cv=E('canvas'),c=E('figcaption');cv.width=Math.round(g.w*.8);cv.height=Math.round(g.h*.8);c.append(E('b','',n),E('small','',s));f.append(cv,c);$('grid').append(f);cells.push({cv,x:cv.getContext('2d'),k,me})};
  mk('原视频','同步播放',0,-1);mk('我们','同一个权重',0,1);for(const [k,j] of d.m.t)mk(M[k][0],M[k][1],j,0);
  $('oload').hidden=true;$('sync').hidden=false;uon=true;u.src=s;u.playbackRate=u.defaultPlaybackRate=+$('rate').value;u.load();if(!v.paused)u.play().catch(()=>{})}catch(e){if(my==tok){$('oload').disabled=false;$('oload').textContent='没加载出来，点这里重试'}}};
@@ -137,9 +137,9 @@ const show=async(d,jump)=>{const my=++tok;cur=d;ready=false;uon=false;cells=[];h
  for(const b of $('cards').children)b.setAttribute('aria-pressed',b.dataset.id==d.id);
  $('others').hidden=$('cmp').hidden=!d.m;$('grid').replaceChildren();$('sync').hidden=true;$('oload').hidden=false;$('oload').disabled=false;$('oload').textContent='加载对比视频';if(d.m)$('olead').textContent=`这个例子有 ${d.m.t.length} 个公开方法的结果，和上面的大图同步播放。${d.m.t.length<16?'其余 '+(16-d.m.t.length)+' 个不支持'+(d.refs.length>1?'两张参考图':'参考图')+'，所以没有。':''}`;
  $('load').hidden=false;$('load').textContent='加载中';if(location.hash!='#q-'+d.id)history.replaceState(null,'','#q-'+d.id);if(jump)scrollTo({top:0,behavior:still?'auto':'smooth'});
- try{const s=await get('p/'+d.id+'.mp4',d.bytes,f=>{if(my==tok)$('load').textContent=pct(f)});if(my!=tok)return;v.src=s;v.playbackRate=v.defaultPlaybackRate=+$('rate').value;v.load();if(want)go();if(auto&&d.m)await others();if(my!=tok)return;const nx=L[n+1];if(nx)get('p/'+nx.id+'.mp4',nx.bytes).catch(()=>{})}catch(e){if(my==tok)$('load').textContent='这段视频没加载出来，请刷新重试'}};
+ try{const s=await get('p/'+d.id+'.mp4?'+d.bytes,d.bytes,f=>{if(my==tok)$('load').textContent=pct(f)});if(my!=tok)return;v.src=s;v.playbackRate=v.defaultPlaybackRate=+$('rate').value;v.load();if(want)go();if(auto&&d.m)await others();if(my!=tok)return;const nx=L[n+1];if(nx)get('p/'+nx.id+'.mp4?'+nx.bytes,nx.bytes).catch(()=>{})}catch(e){if(my==tok)$('load').textContent='这段视频没加载出来，请刷新重试'}};
 const step=s=>{const L=list(),i=L.indexOf(cur);show(L[(i+s+L.length)%L.length])};
-const cards=()=>{$('cards').replaceChildren(...list().map((d,n)=>{const b=E('button'),i=E('img');if(n>9)i.loading='lazy';i.src='t/'+d.id+'.webp';i.alt='改动前后对照';b.dataset.id=d.id;b.append(i,E('p','',d.zh),E('small','',Q[d.q]));b.onclick=()=>{want=true;show(d,true)};return b}))};
+const cards=()=>{$('cards').replaceChildren(...list().map((d,n)=>{const b=E('button'),i=E('img');if(n>9)i.loading='lazy';i.src='t/'+d.id+'.webp?'+d.bytes;i.alt='改动前后对照';b.dataset.id=d.id;b.append(i,E('p','',d.zh),E('small','',Q[d.q]));b.onclick=()=>{want=true;show(d,true)};return b}))};
 const chips=()=>{const o=['一次改多处','换衣服','换物体','加东西、去东西','天气、光线、背景','颜色、妆发','文字、屏幕'].filter(g=>D.some(d=>d.grp==g)),n=g=>g=='全部'?D.length:g==GOOD?D.filter(d=>d.q=='y').length:D.filter(d=>d.grp==g).length;
  $('chips').replaceChildren(...['全部',GOOD,...o].map(g=>{const b=E('button','',`${g} ${n(g)}`);b.setAttribute('aria-pressed',g==grp);b.onclick=()=>{grp=g;chips();cards();const L=list();show(L.includes(cur)?cur:L[0])};return b}))};
 
@@ -153,6 +153,6 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
 const fromHash=()=>D.find(d=>'#q-'+d.id==location.hash);
 addEventListener('hashchange',()=>{const d=fromHash();if(d&&d!=cur){grp='全部';chips();cards();show(d)}});
 setMode(mode);
-fetch('cases.json').then(r=>r.json()).then(j=>{D=j;const c=k=>D.filter(d=>d.q==k).length;$('one').textContent=`${D.length} 道题用的都是同一个模型权重。`;$('count').textContent=`全部 ${D.length} 道题，点一个就播放`;$('cnote').textContent=`做得好的排在前面：做好了 ${c('y')} 道，做到一部分 ${c('h')} 道，没做好 ${c('n')} 道。`;$('how').textContent=`MIVE-GenBench 的 ${D.length} 道题都在这页，做得不好的也没有去掉，用上面的“做得好的”可以只看做好的。`;chips();cards();show(fromHash()||D[0])}).catch(()=>$('load').textContent='例子列表没加载出来，请刷新重试');
+fetch('cases.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;const c=k=>D.filter(d=>d.q==k).length;$('one').textContent=`${D.length} 道题用的都是同一个模型权重。`;$('count').textContent=`全部 ${D.length} 道题，点一个就播放`;$('cnote').textContent=`做得好的排在前面：做好了 ${c('y')} 道，做到一部分 ${c('h')} 道，没做好 ${c('n')} 道。`;$('how').textContent=`MIVE-GenBench 的 ${D.length} 道题都在这页，做得不好的也没有去掉，用上面的“做得好的”可以只看做好的。`;chips();cards();show(fromHash()||D[0])}).catch(()=>$('load').textContent='例子列表没加载出来，请刷新重试');
 }
 </script></body></html>
