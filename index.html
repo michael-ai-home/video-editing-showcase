@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
-<title>视频编辑效果精选</title>
-<meta name="claude:search" content="一个直接看视频的效果展示页：每个例子左边是原视频，右边是编辑后的结果，两边同步播放，也可以拖动中间的线看改动前后。可以按换衣服、换物体、加减东西、天气光线、文字等类型筛选，每个例子都能和公开方法同题对比，最多 16 个。钴蓝色顶栏，白底，下面是前后对照的缩略图。Video editing showcase, before and after gallery.">
+<title>视频编辑效果展示</title>
+<meta name="claude:search" content="一个直接看视频的效果展示页：114 道测试题全部用同一个模型权重生成，每个例子左边是原视频，右边是编辑后的结果，两边同步播放，也可以拖动中间的线看改动前后。可以按换衣服、换物体、加减东西、天气光线、文字等类型筛选，每个例子都能和公开方法同题对比，最多 16 个。钴蓝色顶栏，白底，下面是前后对照的缩略图。Video editing showcase, before and after gallery.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -46,8 +46,8 @@ a{color:inherit;text-underline-offset:3px}canvas{display:block;width:100%;backgr
 @media(max-width:700px){.ask{grid-template-columns:minmax(0,1fr)}.refs img{height:80px}.stage:not(.tall){grid-template-columns:minmax(0,1fr)}.stage{gap:4px}.pane figcaption,.wipe b{font-size:13px;left:6px;top:6px}.bar input{flex-basis:100%;order:9}}
 </style>
 <header class="top"><div class="w">
-<h1>视频编辑效果精选</h1>
-<p class="sub">给模型一段视频和一句指令，让它只改指令说的地方。左边是原视频，右边是我们的结果。</p>
+<h1>视频编辑效果展示</h1>
+<p class="sub">给模型一段视频和一句指令，让它只改指令说的地方。左边是原视频，右边是我们的结果。<span id="one"></span></p>
 <div class="ask"><div><small id="where"></small><p id="zh"></p></div><div class="refs" id="refs"></div></div>
 <div class="stage" id="stage">
 <figure class="pane"><canvas id="ca"></canvas><figcaption>原视频</figcaption></figure>
@@ -60,7 +60,7 @@ a{color:inherit;text-underline-offset:3px}canvas{display:block;width:100%;backgr
 </div></header>
 
 <style>
-.gal{padding:26px 0 40px}
+.gal{padding:26px 0 40px}.cnote{margin-top:6px;color:var(--dim);max-width:62ch}.cards small{display:block;padding:6px 10px 10px;font-size:13px;color:var(--dim)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 14px}.chips button{flex:none}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cards{display:grid;gap:16px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
 .cards button{all:unset;cursor:pointer;display:block;border-radius:6px;overflow:hidden;background:var(--soft)}
@@ -69,7 +69,7 @@ a{color:inherit;text-underline-offset:3px}canvas{display:block;width:100%;backgr
 .cards p{padding:8px 10px 10px;font-size:15px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px;padding-bottom:0}
 @media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cards p{font-size:14px}}
 </style>
-<section class="gal"><div class="w"><h2 id="count">全部例子</h2><div class="chips" id="chips" role="group" aria-label="编辑类型"></div><div class="cards" id="cards"></div></div></section>
+<section class="gal"><div class="w"><h2 id="count">全部例子</h2><p class="cnote" id="cnote"></p><div class="chips" id="chips" role="group" aria-label="编辑类型"></div><div class="cards" id="cards"></div></div></section>
 
 <style>
 .oth{background:var(--soft);padding:34px 0 40px}.oth .lead{max-width:62ch;margin:8px 0 16px;color:var(--dim)}
@@ -89,10 +89,11 @@ a{color:inherit;text-underline-offset:3px}canvas{display:block;width:100%;backgr
 </style>
 <section class="tab"><div class="w"><h2>对比里用到的公开方法</h2><table class="stack"><thead><tr><th>方法</th><th>发表</th><th>第一作者学校</th><th>企业</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 
-<section class="note"><div class="w"><h2>这页是精选，不代表成功率</h2><dl>
-<div><dt>例子怎么来的</dt><dd id="how"></dd></div>
-<div><dt>我们的结果来自几个版本</dt><dd>每个例子取我们几个训练版本里最好的一个，用字母 A 到 I 标出，同一个字母是同一个版本。目前还没有一个版本能把这些例子全部做好。</dd></div>
-<div><dt>和其他方法对比时要注意</dt><dd>其他方法每题只有一次结果，没有挑选。所以这里适合看画面差别，不能拿来算谁赢了多少题。各方法输出的尺寸和时长不同，这里按原视频对齐后同步播放，黑边是那个方法裁掉的画面，先播完的停在最后一帧。</dd></div>
+<section class="note"><div class="w"><h2>怎么看这页</h2><dl>
+<div><dt>全部来自同一个权重</dt><dd>我们在 LTX-2.5 上训练了一个 LoRA，这页每道题用的都是它的同一个权重、同一套设置，每题只生成一次，没有从多次结果里挑。</dd></div>
+<div><dt>题目放全了</dt><dd id="how"></dd></div>
+<div><dt>好坏是我们自己看的</dt><dd>每段看 5 帧，分成做好了、做到一部分、没做好三档，不是正式评测。选这个权重时也看过这批题的结果，所以这里的比例不能当成绩引用。</dd></div>
+<div><dt>和其他方法对比时要注意</dt><dd>其他方法每题也只有一次结果。这里适合看画面差别，不能拿来算谁赢了多少题。各方法输出的尺寸和时长不同，这里按原视频对齐后同步播放，黑边是那个方法裁掉的画面，先播完的停在最后一帧。</dd></div>
 </dl></div></section>
 
 <script>
@@ -102,7 +103,7 @@ const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement
 for(const k in M){const m=M[k],tr=E('tr'),td=(l,x)=>{const d=E('td','',x);d.dataset.l=l;tr.append(d);return d};td('',m[0]);const p=td('发表',m[2]?'':m[1]);if(m[2]){const a=E('a','',m[1]);a.href=m[2];a.target='_blank';a.rel='noopener';p.append(a)}td('第一作者学校',m[3]);td('企业',m[4]);$('rows').append(tr)}
 
 const v=$('v'),u=$('u'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,X={a:$('ca').getContext('2d'),b:$('cb').getContext('2d'),w:$('cw').getContext('2d')};
-let D=[],cur=null,grp='全部',mode='side',ready=false,want=!still,tok=0,cells=[],uon=false,auto=false;const cache=new Map();
+const Q={y:'做好了',h:'做到一部分',n:'没做好'},GOOD='做得好的';let D=[],cur=null,grp='全部',mode='side',ready=false,want=!still,tok=0,cells=[],uon=false,auto=false;const cache=new Map();
 try{auto=localStorage.getItem('oth')=='1';if(localStorage.getItem('mode')=='wipe')mode='wipe'}catch(e){}
 
 const paint=()=>{if(!ready)return;const W=cur.w,H=cur.h;
@@ -120,17 +121,17 @@ const label=()=>{$('play').textContent=v.paused?'播放':'暂停';$('play2').tex
 const get=async(url,bytes,cb)=>{if(cache.has(url))return cache.get(url);const p=(async()=>{const r=await fetch(url);if(!r.ok)throw 0;const rd=r.body.getReader(),q=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;q.push(value);n+=value.length;cb&&cb(n/bytes)}return URL.createObjectURL(new Blob(q,{type:'video/mp4'}))})();
  cache.set(url,p);p.catch(()=>cache.delete(url));if(cache.size>7){const k=[...cache.keys()].find(k=>k!=url&&!k.includes(cur.id));const o=cache.get(k);cache.delete(k);o&&o.then(URL.revokeObjectURL).catch(()=>{})}return p};
 const pct=f=>'加载中 '+Math.min(99,Math.round(f*100))+'%';
-const list=()=>D.filter(d=>grp=='全部'||(grp=='能和其他方法比'?d.m:d.grp==grp));
+const list=()=>D.filter(d=>grp=='全部'||(grp==GOOD?d.q=='y':d.grp==grp));
 
 const setMode=m=>{mode=m;try{localStorage.setItem('mode',m)}catch(e){}$('m1').setAttribute('aria-pressed',m=='side');$('m2').setAttribute('aria-pressed',m!='side');$('wipe').hidden=m=='side';for(const p of document.querySelectorAll('.pane'))p.hidden=m!='side';paint()};
 const others=async()=>{const d=cur,my=tok;auto=true;try{localStorage.setItem('oth','1')}catch(e){}$('oload').disabled=true;$('oload').textContent='加载中';
  try{const s=await get('v/'+d.id+'.mp4',d.m.bytes,f=>{if(my==tok)$('oload').textContent=pct(f)});if(my!=tok)return;const g=d.m.g;$('grid').style.setProperty('--min',g.h>g.w?'165px':'250px');
  const mk=(n,s,k,me)=>{const f=E('figure',me?'me':''),cv=E('canvas'),c=E('figcaption');cv.width=Math.round(g.w*.8);cv.height=Math.round(g.h*.8);c.append(E('b','',n),E('small','',s));f.append(cv,c);$('grid').append(f);cells.push({cv,x:cv.getContext('2d'),k,me})};
- mk('原视频','同步播放',0,-1);mk('我们','版本 '+d.ver,0,1);for(const [k,j] of d.m.t)mk(M[k][0],M[k][1],j,0);
+ mk('原视频','同步播放',0,-1);mk('我们','同一个权重',0,1);for(const [k,j] of d.m.t)mk(M[k][0],M[k][1],j,0);
  $('oload').hidden=true;$('sync').hidden=false;uon=true;u.src=s;u.playbackRate=u.defaultPlaybackRate=+$('rate').value;u.load();if(!v.paused)u.play().catch(()=>{})}catch(e){if(my==tok){$('oload').disabled=false;$('oload').textContent='没加载出来，点这里重试'}}};
 
 const show=async(d,jump)=>{const my=++tok;cur=d;ready=false;uon=false;cells=[];halt();u.removeAttribute('src');const L=list(),n=L.indexOf(d);
- $('where').textContent=`${d.grp} · ${d.refs.length?'指令加参考图':'只有文字指令'} · 版本 ${d.ver} · 第 ${n+1} 个，共 ${L.length} 个`;$('zh').textContent=d.zh;
+ $('where').textContent=`${d.grp} · ${d.refs.length?'指令加参考图':'只有文字指令'} · ${Q[d.q]} · 第 ${n+1} 个，共 ${L.length} 个`;$('zh').textContent=d.zh;
  $('refs').replaceChildren(...d.refs.map((r,i)=>{const s=E('span'),m=E('img');m.src=r;m.alt='参考图 '+(i+1);s.append(m,d.refs.length>1?'参考图 '+(i+1):'参考图');return s}));
  for(const c of ['ca','cb','cw']){$(c).width=d.w;$(c).height=d.h}$('stage').className='stage'+(d.h>d.w?' tall':'');$('stage').style.setProperty('--ar',d.w/d.h);
  for(const b of $('cards').children)b.setAttribute('aria-pressed',b.dataset.id==d.id);
@@ -138,9 +139,9 @@ const show=async(d,jump)=>{const my=++tok;cur=d;ready=false;uon=false;cells=[];h
  $('load').hidden=false;$('load').textContent='加载中';if(location.hash!='#q-'+d.id)history.replaceState(null,'','#q-'+d.id);if(jump)scrollTo({top:0,behavior:still?'auto':'smooth'});
  try{const s=await get('p/'+d.id+'.mp4',d.bytes,f=>{if(my==tok)$('load').textContent=pct(f)});if(my!=tok)return;v.src=s;v.playbackRate=v.defaultPlaybackRate=+$('rate').value;v.load();if(want)go();if(auto&&d.m)await others();if(my!=tok)return;const nx=L[n+1];if(nx)get('p/'+nx.id+'.mp4',nx.bytes).catch(()=>{})}catch(e){if(my==tok)$('load').textContent='这段视频没加载出来，请刷新重试'}};
 const step=s=>{const L=list(),i=L.indexOf(cur);show(L[(i+s+L.length)%L.length])};
-const cards=()=>{$('cards').replaceChildren(...list().map((d,n)=>{const b=E('button'),i=E('img');if(n>9)i.loading='lazy';i.src='t/'+d.id+'.webp';i.alt='改动前后对照';b.dataset.id=d.id;b.append(i,E('p','',d.zh));b.onclick=()=>{want=true;show(d,true)};return b}))};
-const chips=()=>{const o=['一次改多处','换衣服','换物体','加东西、去东西','天气、光线、背景','颜色、妆发','文字、屏幕'].filter(g=>D.some(d=>d.grp==g)),n=g=>g=='全部'?D.length:g=='能和其他方法比'?D.filter(d=>d.m).length:D.filter(d=>d.grp==g).length;
- $('chips').replaceChildren(...['全部',...o].map(g=>{const b=E('button','',`${g} ${n(g)}`);b.setAttribute('aria-pressed',g==grp);b.onclick=()=>{grp=g;chips();cards();const L=list();show(L.includes(cur)?cur:L[0])};return b}))};
+const cards=()=>{$('cards').replaceChildren(...list().map((d,n)=>{const b=E('button'),i=E('img');if(n>9)i.loading='lazy';i.src='t/'+d.id+'.webp';i.alt='改动前后对照';b.dataset.id=d.id;b.append(i,E('p','',d.zh),E('small','',Q[d.q]));b.onclick=()=>{want=true;show(d,true)};return b}))};
+const chips=()=>{const o=['一次改多处','换衣服','换物体','加东西、去东西','天气、光线、背景','颜色、妆发','文字、屏幕'].filter(g=>D.some(d=>d.grp==g)),n=g=>g=='全部'?D.length:g==GOOD?D.filter(d=>d.q=='y').length:D.filter(d=>d.grp==g).length;
+ $('chips').replaceChildren(...['全部',GOOD,...o].map(g=>{const b=E('button','',`${g} ${n(g)}`);b.setAttribute('aria-pressed',g==grp);b.onclick=()=>{grp=g;chips();cards();const L=list();show(L.includes(cur)?cur:L[0])};return b}))};
 
 const toggle=()=>{want=v.paused;v.paused?go():halt()},drag=e=>{halt();want=false;v.currentTime=e.target.value/1000*cur.dur};
 $('play').onclick=$('play2').onclick=toggle;$('seek').oninput=$('seek2').oninput=drag;
@@ -152,6 +153,6 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
 const fromHash=()=>D.find(d=>'#q-'+d.id==location.hash);
 addEventListener('hashchange',()=>{const d=fromHash();if(d&&d!=cur){grp='全部';chips();cards();show(d)}});
 setMode(mode);
-fetch('cases.json').then(r=>r.json()).then(j=>{D=j;$('count').textContent=`${D.length} 个例子，点一个就播放`;$('how').textContent=`从 MIVE-GenBench 的 113 道测试题里挑出做得好的 ${D.length} 道，没做好的不在这页。挑选时每段看 5 帧，不是正式评测。`;chips();cards();show(fromHash()||D[0])}).catch(()=>$('load').textContent='例子列表没加载出来，请刷新重试');
+fetch('cases.json').then(r=>r.json()).then(j=>{D=j;const c=k=>D.filter(d=>d.q==k).length;$('one').textContent=`${D.length} 道题用的都是同一个模型权重。`;$('count').textContent=`全部 ${D.length} 道题，点一个就播放`;$('cnote').textContent=`做得好的排在前面：做好了 ${c('y')} 道，做到一部分 ${c('h')} 道，没做好 ${c('n')} 道。`;$('how').textContent=`MIVE-GenBench 的 ${D.length} 道题都在这页，做得不好的也没有去掉，用上面的“做得好的”可以只看做好的。`;chips();cards();show(fromHash()||D[0])}).catch(()=>$('load').textContent='例子列表没加载出来，请刷新重试');
 }
 </script></body></html>
