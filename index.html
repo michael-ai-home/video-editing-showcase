@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>视频编辑效果展示</title>
-<meta name="claude:search" content="一个直接看视频的效果展示页：114 道测试题全部用同一个模型权重生成，每个例子左边是原视频，右边是编辑后的结果，两边同步播放，也可以拖动中间的线看改动前后。可以按换衣服、换物体、加减东西、天气光线、文字等类型筛选，每个例子都能和公开方法同题对比，最多 16 个。钴蓝色顶栏，白底，下面是前后对照的缩略图。Video editing showcase, before and after gallery.">
+<meta name="claude:search" content="一个直接看视频的效果展示页：113 道测试题全部用同一个模型权重生成，每个例子左边是原视频，右边是编辑后的结果，两边同步播放，也可以拖动中间的线看改动前后。可以按换衣服、换物体、加减东西、天气光线、文字等类型筛选，每个例子都能和公开方法同题对比，最多 16 个。钴蓝色顶栏，白底，下面是前后对照的缩略图。Video editing showcase, before and after gallery.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -24,7 +24,7 @@ a{color:inherit;text-underline-offset:3px}canvas{display:block;width:100%;backgr
 .top .sub{margin-top:6px;color:#dfe5ff}
 .ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center;padding:16px 0 14px}
 .ask small{font-size:14px;color:#cfd8ff}.ask p{font-size:clamp(18px,2vw,22px);line-height:1.45;font-weight:500;max-width:46em}
-.refs{display:flex;gap:10px;font-size:13px;text-align:center;color:#dfe5ff}.refs img{display:block;height:104px;max-width:150px;object-fit:contain;background:#fff;border-radius:4px}
+.ask details{margin-top:8px;font-size:14px;color:#cfd8ff}.ask summary{cursor:pointer;width:max-content;max-width:100%}.ask details p{font-size:15px;line-height:1.55;font-weight:400;margin-top:6px;max-width:70ch;color:#eef1ff}.refs{display:flex;gap:10px;font-size:13px;text-align:center;color:#dfe5ff}.refs img{display:block;height:104px;max-width:150px;object-fit:contain;background:#fff;border-radius:4px}
 .stage{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-inline:auto}
 .stage{max-width:max(340px,calc(var(--ar)*2*max(420px,100vh - 335px)))}
 .pane{margin:0;position:relative;border-radius:6px;overflow:hidden;background:#000}
@@ -48,7 +48,7 @@ a{color:inherit;text-underline-offset:3px}canvas{display:block;width:100%;backgr
 <header class="top"><div class="w">
 <h1>视频编辑效果展示</h1>
 <p class="sub">给模型一段视频和一句指令，让它只改指令说的地方。左边是原视频，右边是我们的结果。<span id="one"></span></p>
-<div class="ask"><div><small id="where"></small><p id="zh"></p></div><div class="refs" id="refs"></div></div>
+<div class="ask"><div><small id="where"></small><p id="zh"></p><details id="full"><summary>展开后的指令（英文，模型实际收到的）</summary><p id="pe" lang="en"></p></details></div><div class="refs" id="refs"></div></div>
 <div class="stage" id="stage">
 <figure class="pane"><canvas id="ca"></canvas><figcaption>原视频</figcaption></figure>
 <figure class="pane"><canvas id="cb"></canvas><figcaption>我们的结果</figcaption></figure>
@@ -90,10 +90,11 @@ a{color:inherit;text-underline-offset:3px}canvas{display:block;width:100%;backgr
 <section class="tab"><div class="w"><h2>对比里用到的公开方法</h2><table class="stack"><thead><tr><th>方法</th><th>发表</th><th>第一作者学校</th><th>企业</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 
 <section class="note"><div class="w"><h2>怎么看这页</h2><dl>
-<div><dt>全部来自同一个权重</dt><dd>我们在 LTX-2.5 上训练了一个 LoRA，这页每道题用的都是它的同一个权重、同一套设置，每题只生成一次，没有从多次结果里挑。</dd></div>
-<div><dt>题目放全了</dt><dd id="how"></dd></div>
+<div><dt>全部来自同一个权重</dt><dd>我们在 LTX-2.5 上训练了一个 LoRA，这页每道题用的都是它的同一个权重、同一套设置，每题只生成一次，没有从多次结果里挑。训练数据全部是我们自己做的编辑前后配对视频，没有用公开数据集。</dd></div>
+<div><dt>指令先展开再生成</dt><dd>生成之前，大模型会看着原视频和参考图，把测试题的短指令展开成一段更具体的英文，写清改哪里、改成什么样、哪些不能动。它没有看过任何生成结果。每道题下面都能点开看展开后的原文。</dd></div>
+<div><dt>放了哪些题</dt><dd id="how"></dd></div>
 <div><dt>好坏是我们自己看的</dt><dd>每段看 5 帧，分成做好了、做到一部分、没做好三档，不是正式评测。选这个权重时也看过这批题的结果，所以这里的比例不能当成绩引用。</dd></div>
-<div><dt>和其他方法对比时要注意</dt><dd>其他方法每题也只有一次结果。这里适合看画面差别，不能拿来算谁赢了多少题。各方法输出的尺寸和时长不同，这里按原视频对齐后同步播放，黑边是那个方法裁掉的画面，先播完的停在最后一帧。</dd></div>
+<div><dt>和其他方法对比时要注意</dt><dd>其他方法用的是测试题原来的短指令，我们用的是展开后的指令，条件不完全一样。其他方法每题也只有一次结果。这里适合看画面差别，不能拿来算谁赢了多少题。各方法输出的尺寸和时长不同，这里按原视频对齐后同步播放，黑边是那个方法裁掉的画面，先播完的停在最后一帧。</dd></div>
 </dl></div></section>
 
 <script>
@@ -131,7 +132,7 @@ const others=async()=>{const d=cur,my=tok;auto=true;try{localStorage.setItem('ot
  $('oload').hidden=true;$('sync').hidden=false;uon=true;u.src=s;u.playbackRate=u.defaultPlaybackRate=+$('rate').value;u.load();if(!v.paused)u.play().catch(()=>{})}catch(e){if(my==tok){$('oload').disabled=false;$('oload').textContent='没加载出来，点这里重试'}}};
 
 const show=async(d,jump)=>{const my=++tok;cur=d;ready=false;uon=false;cells=[];halt();u.removeAttribute('src');const L=list(),n=L.indexOf(d);
- $('where').textContent=`${d.grp} · ${d.refs.length?'指令加参考图':'只有文字指令'} · ${Q[d.q]} · 第 ${n+1} 个，共 ${L.length} 个`;$('zh').textContent=d.zh;
+ $('where').textContent=`${d.grp} · ${d.refs.length?'指令加参考图':'只有文字指令'} · ${Q[d.q]} · 第 ${n+1} 个，共 ${L.length} 个`;$('zh').textContent=d.zh;$('pe').textContent=d.pe;
  $('refs').replaceChildren(...d.refs.map((r,i)=>{const s=E('span'),m=E('img');m.src=r;m.alt='参考图 '+(i+1);s.append(m,d.refs.length>1?'参考图 '+(i+1):'参考图');return s}));
  for(const c of ['ca','cb','cw']){$(c).width=d.w;$(c).height=d.h}$('stage').className='stage'+(d.h>d.w?' tall':'');$('stage').style.setProperty('--ar',d.w/d.h);
  for(const b of $('cards').children)b.setAttribute('aria-pressed',b.dataset.id==d.id);
@@ -153,6 +154,6 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
 const fromHash=()=>D.find(d=>'#q-'+d.id==location.hash);
 addEventListener('hashchange',()=>{const d=fromHash();if(d&&d!=cur){grp='全部';chips();cards();show(d)}});
 setMode(mode);
-fetch('cases.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;const c=k=>D.filter(d=>d.q==k).length;$('one').textContent=`${D.length} 道题用的都是同一个模型权重。`;$('count').textContent=`全部 ${D.length} 道题，点一个就播放`;$('cnote').textContent=`做得好的排在前面：做好了 ${c('y')} 道，做到一部分 ${c('h')} 道，没做好 ${c('n')} 道。`;$('how').textContent=`MIVE-GenBench 的 ${D.length} 道题都在这页，做得不好的也没有去掉，用上面的“做得好的”可以只看做好的。`;chips();cards();show(fromHash()||D[0])}).catch(()=>$('load').textContent='例子列表没加载出来，请刷新重试');
+fetch('cases.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;const c=k=>D.filter(d=>d.q==k).length;$('one').textContent=`${D.length} 道题用的都是同一个模型权重。`;$('count').textContent=`全部 ${D.length} 道题，点一个就播放`;$('cnote').textContent=`做得好的排在前面：做好了 ${c('y')} 道，做到一部分 ${c('h')} 道，没做好 ${c('n')} 道。另有 1 道没有放视频，也算没做好，原因见页面底部。`;$('how').textContent=`MIVE-GenBench 一共 114 道题，这页放了 ${D.length} 道，做得不好的也没有去掉，用上面的“做得好的”可以只看做好的。没放的那道是“移除海滩上的第二个人”：模型把主角的身体和泳衣也擦掉了一部分，画面不适合公开，按没做好算。`;chips();cards();show(fromHash()||D[0])}).catch(()=>$('load').textContent='例子列表没加载出来，请刷新重试');
 }
 </script></body></html>
