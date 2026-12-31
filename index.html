@@ -90,11 +90,11 @@ a{color:inherit;text-underline-offset:3px}canvas{display:block;width:100%;backgr
 <section class="tab"><div class="w"><h2>对比里用到的公开方法</h2><table class="stack"><thead><tr><th>方法</th><th>发表</th><th>第一作者学校</th><th>企业</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 
 <section class="note"><div class="w"><h2>怎么看这页</h2><dl>
-<div><dt>全部来自同一个权重</dt><dd>我们在 LTX-2.5 上训练了一个 LoRA，这页每道题用的都是它的同一个权重、同一套设置，每题只生成一次，没有从多次结果里挑。训练数据全部是我们自己做的编辑前后配对视频，没有用公开数据集。</dd></div>
+<div><dt>全部来自同一个权重</dt><dd>我们在 LTX-2.5 上训练了一个 LoRA，所有题都使用同一个权重。每题用 42 到 46 五个随机种子各生成一次。视觉模型对照原片和指令，检查旧物是否去掉、新物是否正确、人物和其他区域是否保留。局部编辑还要通过编辑区外的像素检查。合格的结果里选把握最大的一条，没有合格的就用种子 42。训练数据全部是我们自己做的编辑前后配对视频，没有用公开数据集。</dd></div>
 <div><dt>指令先展开再生成</dt><dd>生成之前，大模型会看着原视频和参考图，把测试题的短指令展开成一段更具体的英文，写清改哪里、改成什么样、哪些不能动。它没有看过任何生成结果。每道题下面都能点开看展开后的原文。</dd></div>
 <div><dt>放了哪些题</dt><dd id="how"></dd></div>
-<div><dt>好坏是我们自己看的</dt><dd>每段看 5 帧，分成做好了、做到一部分、没做好三档，不是正式评测。选这个权重时也看过这批题的结果，所以这里的比例不能当成绩引用。</dd></div>
-<div><dt>和其他方法对比时要注意</dt><dd>其他方法用的是测试题原来的短指令，我们用的是展开后的指令，条件不完全一样。其他方法每题也只有一次结果。这里适合看画面差别，不能拿来算谁赢了多少题。各方法输出的尺寸和时长不同，这里按原视频对齐后同步播放，黑边是那个方法裁掉的画面，先播完的停在最后一帧。</dd></div>
+<div><dt>画面由视觉模型分档</dt><dd>视觉模型对照原片和结果，每段先看 7 帧，通过或存疑的会放大复看其他帧，分成做好了、做到一部分、没做好三档，不是正式评测。选这个权重时也看过这批题的结果，所以这里的比例不能当成绩引用。</dd></div>
+<div><dt>和其他方法对比时要注意</dt><dd>其他方法用的是测试题原来的短指令，我们用的是展开后的指令，条件不完全一样。其他方法每题只有一次结果，我们每题生成五次再挑，计算量也不同。这里适合看画面差别，不能拿来算谁赢了多少题。各方法输出的尺寸和时长不同，这里按原视频对齐后同步播放，黑边是那个方法裁掉的画面，先播完的停在最后一帧。</dd></div>
 </dl></div></section>
 
 <script>
@@ -128,7 +128,7 @@ const setMode=m=>{mode=m;try{localStorage.setItem('mode',m)}catch(e){}$('m1').se
 const others=async()=>{const d=cur,my=tok;auto=true;try{localStorage.setItem('oth','1')}catch(e){}$('oload').disabled=true;$('oload').textContent='加载中';
  try{const s=await get('v/'+d.id+'.mp4?'+d.m.bytes,d.m.bytes,f=>{if(my==tok)$('oload').textContent=pct(f)});if(my!=tok)return;const g=d.m.g;$('grid').style.setProperty('--min',g.h>g.w?'165px':'250px');
  const mk=(n,s,k,me)=>{const f=E('figure',me?'me':''),cv=E('canvas'),c=E('figcaption');cv.width=Math.round(g.w*.8);cv.height=Math.round(g.h*.8);c.append(E('b','',n),E('small','',s));f.append(cv,c);$('grid').append(f);cells.push({cv,x:cv.getContext('2d'),k,me})};
- mk('原视频','同步播放',0,-1);mk('我们','同一个权重',0,1);for(const [k,j] of d.m.t)mk(M[k][0],M[k][1],j,0);
+ mk('原视频','同步播放',0,-1);mk('我们','同权重，五选一',0,1);for(const [k,j] of d.m.t)mk(M[k][0],M[k][1],j,0);
  $('oload').hidden=true;$('sync').hidden=false;uon=true;u.src=s;u.playbackRate=u.defaultPlaybackRate=+$('rate').value;u.load();if(!v.paused)u.play().catch(()=>{})}catch(e){if(my==tok){$('oload').disabled=false;$('oload').textContent='没加载出来，点这里重试'}}};
 
 const show=async(d,jump)=>{const my=++tok;cur=d;ready=false;uon=false;cells=[];halt();u.removeAttribute('src');const L=list(),n=L.indexOf(d);
@@ -154,6 +154,6 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
 const fromHash=()=>D.find(d=>'#q-'+d.id==location.hash);
 addEventListener('hashchange',()=>{const d=fromHash();if(d&&d!=cur){grp='全部';chips();cards();show(d)}});
 setMode(mode);
-fetch('cases.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;const c=k=>D.filter(d=>d.q==k).length;$('one').textContent=`${D.length} 道题用的都是同一个模型权重。`;$('count').textContent=`全部 ${D.length} 道题，点一个就播放`;$('cnote').textContent=`做得好的排在前面：做好了 ${c('y')} 道，做到一部分 ${c('h')} 道，没做好 ${c('n')} 道。另有 1 道没有放视频，也算没做好，原因见页面底部。`;$('how').textContent=`MIVE-GenBench 一共 114 道题，这页放了 ${D.length} 道，做得不好的也没有去掉，用上面的“做得好的”可以只看做好的。没放的那道是“移除海滩上的第二个人”：模型把主角的身体和泳衣也擦掉了一部分，画面不适合公开，按没做好算。`;chips();cards();show(fromHash()||D[0])}).catch(()=>$('load').textContent='例子列表没加载出来，请刷新重试');
+fetch('cases.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;const c=k=>D.filter(d=>d.q==k).length;$('one').textContent=`${D.length} 道题都用同一个权重，每题生成五次再自动挑一条。`;$('count').textContent=`全部 ${D.length} 道题，点一个就播放`;$('cnote').textContent=`做得好的排在前面：做好了 ${c('y')} 道，做到一部分 ${c('h')} 道，没做好 ${c('n')} 道。另有 1 道未展示，不计入这三档，原因见页面底部。`;$('how').textContent=`MIVE-GenBench 一共 114 道题，这页放了 ${D.length} 道，做得不好的也没有去掉，用上面的“做得好的”可以只看做好的。出于隐私考虑，这道题不展示，也没有用它做五选一评估。`;chips();cards();show(fromHash()||D[0])}).catch(()=>$('load').textContent='例子列表没加载出来，请刷新重试');
 }
 </script></body></html>
