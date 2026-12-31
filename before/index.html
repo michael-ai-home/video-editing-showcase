@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>视频编辑效果精选</title>
+<meta name="claude:search" content="一个直接看视频的效果展示页：每个例子左边是原视频，右边是编辑后的结果，两边同步播放，也可以拖动中间的线看改动前后。可以按换衣服、换物体、加减东西、天气光线、文字等类型筛选，每个例子都能和公开方法同题对比，最多 16 个。钴蓝色顶栏，白底，下面是前后对照的缩略图。Video editing showcase, before and after gallery.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1017);--ink:light-dark(#0f1420,#eef1f8);--dim:light-dark(#545c6e,#a3abbd);--line:light-dark(#d4d9e4,#2f3648);--soft:light-dark(#eef1f8,#191e2b);--blue:#1d3fd8;--acc:light-dark(#1d3fd8,#8ea4ff);--hot:#ff5a36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Outfit,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:16px}
+h1,h2,p{margin:0}h2{font-size:28px;line-height:1.2}
+button,select{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:0 14px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+a{color:inherit;text-underline-offset:3px}canvas{display:block;width:100%;background:#000}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7em!important}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim)}.stack td:first-child{padding-inline-start:0!important;font-size:18px}.stack td:first-child::before{display:none}}
+</style></head><body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:20px 0 22px}
+.top h1{font-size:clamp(30px,4.4vw,44px);line-height:1.1;font-weight:600}
+.top .sub{margin-top:6px;color:#dfe5ff}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center;padding:16px 0 14px}
+.ask small{font-size:14px;color:#cfd8ff}.ask p{font-size:clamp(18px,2vw,22px);line-height:1.45;font-weight:500;max-width:46em}
+.refs{display:flex;gap:10px;font-size:13px;text-align:center;color:#dfe5ff}.refs img{display:block;height:104px;max-width:150px;object-fit:contain;background:#fff;border-radius:4px}
+.stage{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-inline:auto}
+.stage{max-width:max(340px,calc(var(--ar)*2*max(420px,100vh - 335px)))}
+.pane{margin:0;position:relative;border-radius:6px;overflow:hidden;background:#000}
+.pane figcaption,.wipe b{position:absolute;left:10px;top:10px;background:#000a;color:#fff;padding:2px 10px;border-radius:4px;font-size:15px;font-weight:600;pointer-events:none}
+.wipe{position:relative;grid-column:1/-1;border-radius:6px;overflow:hidden;cursor:ew-resize;touch-action:pan-y;user-select:none}
+.wipe{max-width:max(300px,calc(var(--ar)*max(420px,100vh - 335px)));width:100%;margin:auto}
+.wipe b:last-of-type{left:auto;right:10px}
+.wipe i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;pointer-events:none}
+.wipe i::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:linear-gradient(90deg,transparent 46%,#0f1420 46% 54%,transparent 54%) center/12px 16px no-repeat #fff;box-shadow:0 1px 6px #0008}
+.wipe input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.wipe:has(input:focus-visible){outline:3px solid var(--hot);outline-offset:2px}
+.load{position:absolute;inset:0;display:grid;place-items:center;background:#000b;color:#fff;font-size:18px;z-index:2;border-radius:6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:14px}
+.bar button,.bar select{background:#fff;color:#0f1420;border-color:#fff}
+.bar input{flex:1 1 200px;height:44px;margin:0;accent-color:#fff}
+.seg{display:flex}.seg button{border-radius:0;background:transparent;color:#fff}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg [aria-pressed=true]{background:#fff;color:#0f1420}
+#play{min-width:76px;font-weight:600;background:var(--hot);border-color:var(--hot);color:#1a0600}
+.hid{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+@media(max-width:700px){.ask{grid-template-columns:minmax(0,1fr)}.refs img{height:80px}.stage:not(.tall){grid-template-columns:minmax(0,1fr)}.stage{gap:4px}.pane figcaption,.wipe b{font-size:13px;left:6px;top:6px}.bar input{flex-basis:100%;order:9}}
+</style>
+<header class="top"><div class="w">
+<h1>视频编辑效果精选</h1>
+<p class="sub">给模型一段视频和一句指令，让它只改指令说的地方。左边是原视频，右边是我们的结果。</p>
+<div class="ask"><div><small id="where"></small><p id="zh"></p></div><div class="refs" id="refs"></div></div>
+<div class="stage" id="stage">
+<figure class="pane"><canvas id="ca"></canvas><figcaption>原视频</figcaption></figure>
+<figure class="pane"><canvas id="cb"></canvas><figcaption>我们的结果</figcaption></figure>
+<div class="wipe" id="wipe" hidden><canvas id="cw"></canvas><i id="line"></i><b>原视频</b><b>我们的结果</b><input id="cut" type="range" min="0" max="100" step="0.5" value="50" aria-label="拖动分界线，左边原视频，右边我们的结果"></div>
+<div class="load" id="load">加载中</div>
+</div>
+<div class="bar"><button id="play">播放</button><div class="seg" role="group" aria-label="查看方式"><button id="m1" aria-pressed="true">并排看</button><button id="m2" aria-pressed="false">拖动对比</button></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="播放进度"><select id="rate" aria-label="播放速度"><option value="1">原速</option><option value="0.5">半速</option><option value="0.25">四分之一速</option></select><button id="prev">上一个</button><button id="next">下一个</button><button id="cmp">和其他方法比</button></div>
+<video id="v" class="hid" muted playsinline loop aria-hidden="true"></video>
+</div></header>
+
+<style>
+.gal{padding:26px 0 40px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 14px}.chips button{flex:none}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cards{display:grid;gap:16px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.cards button{all:unset;cursor:pointer;display:block;border-radius:6px;overflow:hidden;background:var(--soft)}
+.cards button:focus-visible,.cards [aria-pressed=true]{outline:4px solid var(--hot)}
+.cards img{display:block;width:100%;aspect-ratio:404/250;object-fit:cover}
+.cards p{padding:8px 10px 10px;font-size:15px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px;padding-bottom:0}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cards p{font-size:14px}}
+</style>
+<section class="gal"><div class="w"><h2 id="count">全部例子</h2><div class="chips" id="chips" role="group" aria-label="编辑类型"></div><div class="cards" id="cards"></div></div></section>
+
+<style>
+.oth{background:var(--soft);padding:34px 0 40px}.oth .lead{max-width:62ch;margin:8px 0 16px;color:var(--dim)}
+.grid{display:grid;gap:14px 10px;grid-template-columns:repeat(auto-fill,minmax(var(--min,250px),1fr))}
+.grid figure{margin:0;background:var(--bg);border-radius:6px;overflow:hidden}.grid figcaption{padding:7px 10px 9px;line-height:1.35}.grid b{display:block}.grid small{font-size:13px;color:var(--dim)}
+.grid .me{background:var(--blue);color:#fff}.grid .me small{color:#dfe5ff}
+.sync{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;margin-bottom:6px;background:var(--soft)}
+.sync button{font-weight:600}#play2{min-width:128px;background:var(--hot);border-color:var(--hot);color:#1a0600}
+.sync input{flex:1 1 180px;height:44px;margin:0;accent-color:var(--acc)}
+@media(max-width:640px){.grid{--min:145px!important}.sync input{flex-basis:100%;order:9}}
+</style>
+<section class="oth" id="others"><div class="w"><h2>同一个例子，其他方法做成什么样</h2><p class="lead" id="olead"></p><button id="oload">加载对比视频</button><div class="sync" id="sync" role="group" aria-label="同时控制所有视频" hidden><button id="play2">全部播放</button><button id="again">全部从头播放</button><input id="seek2" type="range" min="0" max="1000" value="0" aria-label="所有视频的播放进度"></div><div class="grid" id="grid"></div><video id="u" class="hid" muted playsinline loop aria-hidden="true"></video></div></section>
+
+<style>
+.tab{padding:36px 0}table{border-collapse:collapse;width:100%;margin-top:14px}th{font-size:14px;font-weight:500;color:var(--dim)}th,td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}thead th{border-bottom:2px solid var(--ink)}td:first-child{font-weight:600}
+.note{background:var(--blue);color:#fff;padding:34px 0 48px}.note dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 40px;margin:14px 0 0}.note dt{font-weight:600;font-size:18px}.note dd{margin:4px 0 0;color:#e6ebff}
+</style>
+<section class="tab"><div class="w"><h2>对比里用到的公开方法</h2><table class="stack"><thead><tr><th>方法</th><th>发表</th><th>第一作者学校</th><th>企业</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+
+<section class="note"><div class="w"><h2>这页是精选，不代表成功率</h2><dl>
+<div><dt>例子怎么来的</dt><dd id="how"></dd></div>
+<div><dt>我们的结果来自几个版本</dt><dd>每个例子取我们几个训练版本里最好的一个，用字母 A 到 I 标出，同一个字母是同一个版本。目前还没有一个版本能把这些例子全部做好。</dd></div>
+<div><dt>和其他方法对比时要注意</dt><dd>其他方法每题只有一次结果，没有挑选。所以这里适合看画面差别，不能拿来算谁赢了多少题。各方法输出的尺寸和时长不同，这里按原视频对齐后同步播放，黑边是那个方法裁掉的画面，先播完的停在最后一帧。</dd></div>
+</dl></div></section>
+
+<script>
+{
+const M={joyai:['JoyAI 1.1','未见录用，arXiv 2026.08','https://arxiv.org/abs/2608.03974','论文没写学校','京东'],bernini:['Bernini v2','NeurIPS 2026','https://neurips.cc/virtual/2026/poster/154106','论文没写学校','字节跳动'],loom:['LoomVideo','未见录用，arXiv 2026.06','https://arxiv.org/abs/2606.06042','北京大学','阿里巴巴'],sama:['SAMA','ECCV 2026','https://eccv.ecva.net/virtual/2026/poster/3481','清华大学','百度'],aurora:['Aurora','NeurIPS 2026','https://neurips.cc/virtual/2026/poster/149555','罗切斯特大学','英伟达、MIT-IBM 实验室（合作者）'],vincie:['VINCIE-NExT','NeurIPS 2026','https://neurips.cc/virtual/2026/poster/152863','新加坡国立大学','字节跳动'],univideo:['UniVideo','ICLR 2026','https://iclr.cc/virtual/2026/poster/10010699','滑铁卢大学','快手'],vino:['VINO','未见录用，arXiv 2026.01','https://arxiv.org/abs/2601.02358','上海交通大学','快手'],kiwi:['Kiwi-Edit','未见录用，arXiv 2026.03','https://arxiv.org/abs/2603.02175','新加坡国立大学','无'],ditto:['Ditto','CVPR 2026','https://cvpr.thecvf.com/virtual/2026/poster/36851','香港科技大学','蚂蚁集团'],viva:['Viva','CVPR 2026','https://cvpr.thecvf.com/virtual/2026/poster/38395','布朗大学','字节跳动'],reco:['ReCo','ICML 2026','https://icml.cc/virtual/2026/poster/63380','中国科学技术大学','智象未来 HiDream.ai'],cof:['VideoCoF','CVPR 2026','https://cvpr.thecvf.com/virtual/2026/poster/39507','悉尼科技大学','无'],vace:['Wan2.1 VACE','ICCV 2025','https://arxiv.org/abs/2503.07598','论文没写学校','阿里巴巴通义实验室'],lucy:['Lucy Edit 1.1','没投会议，公司技术报告','','无','Decart AI'],ea:['EditAnything v2','没有论文，社区模型','','无','无，个人开发者']};
+const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+for(const k in M){const m=M[k],tr=E('tr'),td=(l,x)=>{const d=E('td','',x);d.dataset.l=l;tr.append(d);return d};td('',m[0]);const p=td('发表',m[2]?'':m[1]);if(m[2]){const a=E('a','',m[1]);a.href=m[2];a.target='_blank';a.rel='noopener';p.append(a)}td('第一作者学校',m[3]);td('企业',m[4]);$('rows').append(tr)}
+
+const v=$('v'),u=$('u'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,X={a:$('ca').getContext('2d'),b:$('cb').getContext('2d'),w:$('cw').getContext('2d')};
+let D=[],cur=null,grp='全部',mode='side',ready=false,want=!still,tok=0,cells=[],uon=false,auto=false;const cache=new Map();
+try{auto=localStorage.getItem('oth')=='1';if(localStorage.getItem('mode')=='wipe')mode='wipe'}catch(e){}
+
+const paint=()=>{if(!ready)return;const W=cur.w,H=cur.h;
+ if(mode=='side'){X.a.drawImage(v,0,0,W,H,0,0,W,H);X.b.drawImage(v,W,0,W,H,0,0,W,H)}
+ else{const c=Math.round(W*$('cut').value/100);if(c>0)X.w.drawImage(v,0,0,c,H,0,0,c,H);if(c<W)X.w.drawImage(v,W+c,0,W-c,H,c,0,W-c,H);$('line').style.left=$('cut').value+'%'}
+ for(const c of cells)if(c.me)c.x.drawImage(v,c.me<0?0:W,0,W,H,0,0,c.cv.width,c.cv.height);
+ if(uon&&u.readyState>1){const t=Math.min(v.currentTime,(u.duration||9)-.03);if(Math.abs(u.currentTime-t)>(v.paused?.02:.15)&&!u.seeking)u.currentTime=t;const g=cur.m.g;for(const c of cells)if(!c.me)c.x.drawImage(u,(c.k%g.c)*g.w+1,Math.floor(c.k/g.c)*g.h+1,g.w-2,g.h-2,0,0,c.cv.width,c.cv.height)}
+ for(const i of ['seek','seek2'])if(document.activeElement!==$(i)||!v.paused)$(i).value=1000*v.currentTime/cur.dur};
+const tick=()=>{paint();v.requestVideoFrameCallback?v.requestVideoFrameCallback(tick):requestAnimationFrame(tick)};tick();
+v.addEventListener('seeked',paint);u.addEventListener('seeked',paint);u.addEventListener('loadeddata',paint);
+v.addEventListener('loadeddata',()=>{ready=true;$('load').hidden=true;paint()});
+const go=()=>{v.play().catch(()=>{});if(uon)u.play().catch(()=>{})},halt=()=>{v.pause();u.pause()};
+const label=()=>{$('play').textContent=v.paused?'播放':'暂停';$('play2').textContent=v.paused?'全部播放':'全部暂停'};v.addEventListener('play',label);v.addEventListener('pause',label);
+
+const get=async(url,bytes,cb)=>{if(cache.has(url))return cache.get(url);const p=(async()=>{const r=await fetch(url);if(!r.ok)throw 0;const rd=r.body.getReader(),q=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;q.push(value);n+=value.length;cb&&cb(n/bytes)}return URL.createObjectURL(new Blob(q,{type:'video/mp4'}))})();
+ cache.set(url,p);p.catch(()=>cache.delete(url));if(cache.size>7){const k=[...cache.keys()].find(k=>k!=url&&!k.includes(cur.id));const o=cache.get(k);cache.delete(k);o&&o.then(URL.revokeObjectURL).catch(()=>{})}return p};
+const pct=f=>'加载中 '+Math.min(99,Math.round(f*100))+'%';
+const list=()=>D.filter(d=>grp=='全部'||(grp=='能和其他方法比'?d.m:d.grp==grp));
+
+const setMode=m=>{mode=m;try{localStorage.setItem('mode',m)}catch(e){}$('m1').setAttribute('aria-pressed',m=='side');$('m2').setAttribute('aria-pressed',m!='side');$('wipe').hidden=m=='side';for(const p of document.querySelectorAll('.pane'))p.hidden=m!='side';paint()};
+const others=async()=>{const d=cur,my=tok;auto=true;try{localStorage.setItem('oth','1')}catch(e){}$('oload').disabled=true;$('oload').textContent='加载中';
+ try{const s=await get('v/'+d.id+'.mp4',d.m.bytes,f=>{if(my==tok)$('oload').textContent=pct(f)});if(my!=tok)return;const g=d.m.g;$('grid').style.setProperty('--min',g.h>g.w?'165px':'250px');
+ const mk=(n,s,k,me)=>{const f=E('figure',me?'me':''),cv=E('canvas'),c=E('figcaption');cv.width=Math.round(g.w*.8);cv.height=Math.round(g.h*.8);c.append(E('b','',n),E('small','',s));f.append(cv,c);$('grid').append(f);cells.push({cv,x:cv.getContext('2d'),k,me})};
+ mk('原视频','同步播放',0,-1);mk('我们','版本 '+d.ver,0,1);for(const [k,j] of d.m.t)mk(M[k][0],M[k][1],j,0);
+ $('oload').hidden=true;$('sync').hidden=false;uon=true;u.src=s;u.playbackRate=u.defaultPlaybackRate=+$('rate').value;u.load();if(!v.paused)u.play().catch(()=>{})}catch(e){if(my==tok){$('oload').disabled=false;$('oload').textContent='没加载出来，点这里重试'}}};
+
+const show=async(d,jump)=>{const my=++tok;cur=d;ready=false;uon=false;cells=[];halt();u.removeAttribute('src');const L=list(),n=L.indexOf(d);
+ $('where').textContent=`${d.grp} · ${d.refs.length?'指令加参考图':'只有文字指令'} · 版本 ${d.ver} · 第 ${n+1} 个，共 ${L.length} 个`;$('zh').textContent=d.zh;
+ $('refs').replaceChildren(...d.refs.map((r,i)=>{const s=E('span'),m=E('img');m.src=r;m.alt='参考图 '+(i+1);s.append(m,d.refs.length>1?'参考图 '+(i+1):'参考图');return s}));
+ for(const c of ['ca','cb','cw']){$(c).width=d.w;$(c).height=d.h}$('stage').className='stage'+(d.h>d.w?' tall':'');$('stage').style.setProperty('--ar',d.w/d.h);
+ for(const b of $('cards').children)b.setAttribute('aria-pressed',b.dataset.id==d.id);
+ $('others').hidden=$('cmp').hidden=!d.m;$('grid').replaceChildren();$('sync').hidden=true;$('oload').hidden=false;$('oload').disabled=false;$('oload').textContent='加载对比视频';if(d.m)$('olead').textContent=`这个例子有 ${d.m.t.length} 个公开方法的结果，和上面的大图同步播放。${d.m.t.length<16?'其余 '+(16-d.m.t.length)+' 个不支持'+(d.refs.length>1?'两张参考图':'参考图')+'，所以没有。':''}`;
+ $('load').hidden=false;$('load').textContent='加载中';if(location.hash!='#q-'+d.id)history.replaceState(null,'','#q-'+d.id);if(jump)scrollTo({top:0,behavior:still?'auto':'smooth'});
+ try{const s=await get('p/'+d.id+'.mp4',d.bytes,f=>{if(my==tok)$('load').textContent=pct(f)});if(my!=tok)return;v.src=s;v.playbackRate=v.defaultPlaybackRate=+$('rate').value;v.load();if(want)go();if(auto&&d.m)await others();if(my!=tok)return;const nx=L[n+1];if(nx)get('p/'+nx.id+'.mp4',nx.bytes).catch(()=>{})}catch(e){if(my==tok)$('load').textContent='这段视频没加载出来，请刷新重试'}};
+const step=s=>{const L=list(),i=L.indexOf(cur);show(L[(i+s+L.length)%L.length])};
+const cards=()=>{$('cards').replaceChildren(...list().map((d,n)=>{const b=E('button'),i=E('img');if(n>9)i.loading='lazy';i.src='t/'+d.id+'.webp';i.alt='改动前后对照';b.dataset.id=d.id;b.append(i,E('p','',d.zh));b.onclick=()=>{want=true;show(d,true)};return b}))};
+const chips=()=>{const o=['一次改多处','换衣服','换物体','加东西、去东西','天气、光线、背景','颜色、妆发','文字、屏幕'].filter(g=>D.some(d=>d.grp==g)),n=g=>g=='全部'?D.length:g=='能和其他方法比'?D.filter(d=>d.m).length:D.filter(d=>d.grp==g).length;
+ $('chips').replaceChildren(...['全部',...o].map(g=>{const b=E('button','',`${g} ${n(g)}`);b.setAttribute('aria-pressed',g==grp);b.onclick=()=>{grp=g;chips();cards();const L=list();show(L.includes(cur)?cur:L[0])};return b}))};
+
+const toggle=()=>{want=v.paused;v.paused?go():halt()},drag=e=>{halt();want=false;v.currentTime=e.target.value/1000*cur.dur};
+$('play').onclick=$('play2').onclick=toggle;$('seek').oninput=$('seek2').oninput=drag;
+$('again').onclick=()=>{want=true;halt();v.currentTime=0;if(uon)u.currentTime=0;go()};
+$('rate').onchange=e=>{for(const x of[v,u])x.playbackRate=x.defaultPlaybackRate=+e.target.value};
+$('cut').oninput=paint;$('m1').onclick=()=>setMode('side');$('m2').onclick=()=>setMode('wipe');
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('oload').onclick=others;$('cmp').onclick=()=>{$('others').scrollIntoView({behavior:still?'auto':'smooth'});if(!uon&&!$('oload').disabled)others()};
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key=='ArrowRight')step(1);else if(e.key=='ArrowLeft')step(-1);else if(e.key==' '&&e.target==document.body){e.preventDefault();$('play').click()}});
+const fromHash=()=>D.find(d=>'#q-'+d.id==location.hash);
+addEventListener('hashchange',()=>{const d=fromHash();if(d&&d!=cur){grp='全部';chips();cards();show(d)}});
+setMode(mode);
+fetch('cases.json').then(r=>r.json()).then(j=>{D=j;$('count').textContent=`${D.length} 个例子，点一个就播放`;$('how').textContent=`从 MIVE-GenBench 的 113 道测试题里挑出做得好的 ${D.length} 道，没做好的不在这页。挑选时每段看 5 帧，不是正式评测。`;chips();cards();show(fromHash()||D[0])}).catch(()=>$('load').textContent='例子列表没加载出来，请刷新重试');
+}
+</script></body></html>
